@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CECS 217 Chapter 8 Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm exam booklet, clear and serious, quick to scan
+   IDEA: a printed university exam paper with a marking key
+   PICTURE: the question sheet itself; the concept map as the second sheet
+   COLOUR and TYPE: oxford blue band, white paper, magenta for results; Red Hat Display + Text
+   LAYOUT: header band with five part scores, tab row, one column of question cards */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--paper:light-dark(#ffffff,#0f1a3a);--ink:light-dark(#0d1730,#e8ecf7);
+--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#d9deea,#24315a);--band:#0b1f4b;--acc:#e0115f;
+--ok:light-dark(#0f7a4a,#4ade9a);--okbg:light-dark(#e6f6ee,#0f2f25);--bad:light-dark(#b4123f,#ff7a9e);--badbg:light-dark(#fdebf1,#3a1426);
+--sel:light-dark(#e4e9f8,#1d2b57);
+--c1:#2563eb;--c2:#0d9488;--c3:#e0115f;--c4:#d97706;--c5:#7c3aed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.band{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 22px}
+.band .wrap,.main{max-width:980px;margin:0 auto}
+.band h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
+.band p{margin:8px 0 18px;color:#c9d3ee;max-width:60ch}
+.scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sc{background:rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;border-top:4px solid var(--c)}
+.sc b{display:block;font:700 22px "Red Hat Display",sans-serif}
+.sc span{font-size:13px;color:#c9d3ee}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:980px;margin:0 auto;padding:8px max(2vw,10px);overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center;gap:8px}
+nav a i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+nav a.on{background:var(--sel);color:var(--ink)}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.main{padding:24px max(4vw,14px) 120px}.main.wide{max-width:1240px;padding-bottom:40px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.head h2{font-size:clamp(26px,3.4vw,36px)}
+.head .meta{color:var(--mute);font-size:15px}
+.result{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:16px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.result b{font:800 34px "Red Hat Display",sans-serif;color:var(--acc)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.q .top{display:flex;gap:10px;align-items:baseline}
+.q .n{font:700 15px "Red Hat Display",sans-serif;color:var(--mute);flex:none;width:2.2em}
+.q .t{font-weight:500;font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.opts{display:grid;gap:8px;margin:12px 0 0 2.6em}
+.opts.tf{grid-template-columns:repeat(2,minmax(0,160px))}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;line-height:1.4;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;font-size:16px}
+.opt .l{font-weight:700;color:var(--mute);flex:none}
+.opt:hover{border-color:var(--mute)}
+.opt.sel{background:var(--sel);border-color:var(--c1)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.done .opt{cursor:default}
+.ex{margin:10px 0 0 2.6em;font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px}
+.ex strong{color:var(--ink)}
+.ex .v.ok{color:var(--ok)}.ex .v.bad{color:var(--bad)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);z-index:6}
+.bar .in{max-width:980px;margin:0 auto;padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prog{flex:1 1 160px;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c1);width:0}
+.cnt{font-size:14px;color:var(--mute);white-space:nowrap}
+button.b{font:600 15px "Red Hat Text",sans-serif;border:0;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer;background:var(--band);color:#fff}
+button.b.alt{background:var(--sel);color:var(--ink)}
+button.b.pink{background:var(--acc)}
+.mapwrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.mapwrap svg{display:block;width:100%;min-width:860px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0;font-size:14px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+svg .nb{fill:var(--paper);stroke-width:2}
+svg .tt{font:700 16.5px "Red Hat Display",sans-serif;fill:var(--ink)}
+svg .tx{font:400 14.5px "Red Hat Text",sans-serif;fill:var(--ink)}
+svg .ed{stroke:var(--mute);stroke-width:1.6;fill:none}
+svg .el{font:italic 500 12.5px "Red Hat Text",sans-serif;fill:var(--mute)}
+svg .elb{fill:var(--paper)}
+.hide{display:none}
+@media(max-width:600px){.scores{grid-template-columns:repeat(3,minmax(0,1fr))}.opts,.ex{margin-left:0}.opts.tf{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>CECS 217 · Chapter 8: Operating System Support</h1>
+<p>Practice exam in five parts, following the chapter's learning outcomes. 35 questions per part. Answer, submit a part, and read the explanations with slide numbers. Questions marked “Not on slides” cover outcome topics the slides don't explain (process states, context switching).</p>
+<div class="scores" id="scores"></div>
+</div></header>
+<nav><div class="scroll" id="tabs"></div></nav>
+<main class="main" id="view"></main>
+<div class="bar" id="bar"><div class="in">
+<div class="prog"><i id="pi"></i></div><span class="cnt" id="cnt"></span>
+<button class="b alt" id="mist">Show mistakes only</button>
+<button class="b alt" id="reset">Retry part</button>
+<button class="b pink" id="submit">Submit part</button>
+</div></div>
+<script>
+// MCQ: [question, [correct, wrong...], slide, explanation]   TF: ["T"|"F", statement, slide, explanation]   slide 0 = not on slides (textbook)
+const PARTS = [
+{title:"OS Role", slides:"Slides 1–6", qs:[
+["An operating system is:",["A system program that manages computer resources and provides services for programs","An application that edits documents","A hardware chip that executes instructions","A library used only by compilers"],2,"Definition on slide 2."],
+["The two main roles of the OS are:",["Hiding hardware details from the programmer, and managing resources and controlling program execution","Compiling programs and designing hardware","Storing data and printing documents","Executing instructions and storing results"],2,"OS as an interface (convenience) and as a resource manager."],
+["From top to bottom, the layers in the simple OS view are:",["Applications → Operating system → Hardware","Hardware → Applications → Operating system","Operating system → Hardware → Applications","Applications → Hardware → Operating system"],2,"The OS sits between applications and hardware."],
+["While programs run, the hardware (CPU, memory, I/O) is coordinated by the:",["Operating system","Application programs","Main memory","I/O devices"],1,"The OS manages these resources and controls program execution."],
+["In slide 1, the role of main memory is to:",["Store programs and data","Execute instructions","Exchange data with devices","Schedule processes"],1,"CPU executes instructions; memory stores programs and data; I/O exchanges data with devices."],
+["F","Every application should manage the hardware on its own.",2,"The OS provides a common interface and manages resources, so applications do not each control hardware."],
+["The three interfaces between software and hardware layers are:",["API, ABI, ISA","CPU, RAM, I/O","PC, PSW, SP","FIFO, LRU, LFU"],3,"Slide 3 enumeration."],
+["API stands for:",["Application Programming Interface","Application Process Instruction","Advanced Processor Interface","Address Paging Index"],3,"API = Application Programming Interface."],
+["The API gives programs access to services through:",["Library calls","Machine instructions only","Page tables","Interrupt vectors"],3,"API — access to services through library calls."],
+["The ABI (Application Binary Interface):",["Defines the system-call interface and supports binary compatibility","Defines machine instructions at the hardware boundary","Gives access through library calls","Translates logical to physical addresses"],3,"ABI definition."],
+["The ISA (Instruction Set Architecture):",["Defines machine instructions at the hardware–software boundary","Defines the system-call interface","Provides library calls","Manages the page table"],3,"ISA definition."],
+["Which interface defines the instructions the processor can execute?",["ISA","API","ABI","PCB"],3,"Answer to the slide 3 THINK question."],
+["Which of the following are SOFTWARE layers in slide 3?",["Application programs, libraries/utilities, operating system","Execution hardware, memory translation, main memory","System interconnect (bus), I/O devices","Main memory and networking"],3,"Software: applications, libraries/utilities, OS. Hardware: execution hardware, bus, memory translation, I/O, main memory."],
+["Which of the following belongs to the HARDWARE part of the structure?",["Memory translation","Libraries/utilities","Application programs","Operating system"],3,"Memory translation is with execution hardware, the bus, I/O and main memory."],
+["T","The ISA lies at the boundary between hardware and software.",3,"ISA defines machine instructions at the hardware–software boundary."],
+["Which of the following is NOT an OS service?",["Designing the processor's instruction set","Program execution","Accounting","Error detection and response"],4,"Seven services: program creation, program execution, access to I/O devices, controlled access to files, system access, error detection and response, accounting."],
+["The OS service 'program creation' means:",["Utilities help create and debug programs","Loading programs and preparing resources","Tracking resource usage","Controlling system access"],4,"Program creation."],
+["The OS service 'program execution' means:",["Loading programs and preparing resources","Creating and debugging programs","Handling device-specific operations","Managing file protection"],4,"Program execution."],
+["The OS service 'access to I/O devices' means:",["Handling device-specific operations","Tracking resource usage","Debugging programs","Allocating time quanta"],4,"Access to I/O devices."],
+["Which OS service protects files from unauthorized access?",["Controlled access to files","Accounting","Program execution","Program creation"],4,"Controlled access to files — manages file access and protection."],
+["The OS service 'system access' means:",["Controlling access to the system and its resources","Creating programs","Loading pages","Handling device operations"],4,"System access."],
+["The OS service 'error detection and response' means:",["Detecting errors and taking appropriate action","Tracking performance","Swapping processes","Loading programs"],4,"Error detection and response."],
+["The OS service that tracks resource usage and performance is:",["Accounting","System access","Program execution","Program creation"],4,"Accounting."],
+["How many OS services are listed in slide 4?",["Seven","Four","Five","Three"],4,"Program creation, program execution, I/O access, controlled file access, system access, error detection & response, accounting."],
+["T","The OS is a program: the processor executes OS instructions just as it executes other programs.",5,"'The OS is a program' (slide 5)."],
+["As a resource manager, the OS:",["Gives the processor to an application and depends on processor mechanisms to regain control","Runs on a separate processor all the time","Never gives up control of the processor","Executes all application instructions itself"],5,"'The OS releases and regains control'."],
+["While an application is running, the OS can regain control through:",["An interrupt","A library call only","The ISA","Page replacement"],5,"Slide 5 example: OS instructions → application instructions → interrupt → OS instructions."],
+["F","The OS controls resources without needing the processor to execute its instructions.",5,"The OS manages resources through instructions executed by the processor."],
+["The four hardware mechanisms that support the OS are:",["Memory protection, timer, privileged instructions, interrupts","API, ABI, ISA, bus","Paging, segmentation, swapping, partitioning","Long-, medium-, short-term scheduling"],6,"Slide 6 enumeration."],
+["Memory protection:",["Prevents a program from accessing protected memory","Interrupts a program after a time limit","Restricts sensitive operations to the OS","Lets the OS respond to events"],6,"Memory protection."],
+["F","The timer prevents a program from accessing protected memory.",6,"That is memory protection. The timer interrupts a program so it cannot monopolize the processor."],
+["Which mechanism prevents a program from keeping the processor indefinitely?",["Timer","Memory protection","Privileged instructions","Library calls"],6,"Answer to the slide 6 THINK question."],
+["Privileged instructions:",["Restrict sensitive operations to the OS","Prevent access to protected memory","Interrupt programs after a time quantum","Translate logical addresses"],6,"Privileged instructions."],
+["Interrupts (as a hardware support mechanism):",["Allow the OS to respond to events and regain control","Restrict sensitive operations to the OS","Divide memory into frames","Store the page table"],6,"Interrupts."],
+["Which statement best summarizes the OS?",["It is an interface to the hardware and a manager of computer resources","It is only a set of device drivers","It is the processor's instruction set","It is a file format"],2,"Slides 2 and 5: interface + resource manager."]
+]},
+{title:"Processes", slides:"Slides 7–9 + textbook", qs:[
+["A process is:",["A program in execution","A file stored on disk","A hardware register","A page of memory"],9,"Definition on slide 9."],
+["With uniprogramming (one program in memory), the problem is that:",["The CPU may remain idle while the program waits for I/O","Memory is always full","The CPU runs two programs at once","Interrupts are not possible"],7,"The problem on slide 7."],
+["Multiprogramming means:",["Keeping several programs in memory so another can execute while one waits","Running one program at a time with no switching","Using several processors","Loading only one page at a time"],7,"The solution on slide 7."],
+["F","In multiprogramming, one processor executes several programs at the exact same instant.",7,"One processor executes one program at a time; it switches when a program waits."],
+["Multiprogramming improves processor utilization by:",["Overlapping one program's I/O with another program's execution","Making I/O devices faster","Removing the need for memory","Running programs without an OS"],7,"Key takeaway of slide 7."],
+["In the uniprogramming timeline, while Program A waits for I/O, the CPU is:",["Idle","Executing Program B","Swapping Program A","Running the scheduler only"],7,"Program A executes → CPU idle → Program A resumes."],
+["In the multiprogramming timeline, while Program A waits for I/O:",["Program B executes","The CPU is idle","Program A keeps executing","Memory is cleared"],7,"Program A executes → Program B executes → Program A resumes."],
+["Time sharing:",["Extends multiprogramming by switching frequently among users' programs","Gives each user a separate processor","Runs each program until it finishes","Removes the need for scheduling"],8,"Slide 8."],
+["In time sharing, the short burst of processor time each program gets is called a:",["Time quantum","Page","Frame","Segment"],8,"Each program executes in a short burst, or time quantum."],
+["The two ideas of time sharing are:",["Processor time is shared among multiple users, and each program executes in a short burst (time quantum)","Each user has a processor, and programs never switch","Memory is shared, and the disk is not used","Programs run in order until they finish"],8,"Slide 8 points 1 and 2."],
+["F","In a time-sharing system, a user must wait for another user's entire program to finish.",8,"Programs get short bursts in turn, so no one waits for a whole program."],
+["The main purpose of time sharing is to:",["Support interactive use by multiple users","Reduce memory size","Avoid using interrupts","Remove the need for disks"],8,"Key takeaway of slide 8."],
+["The difference between multiprogramming and time sharing is that:",["Multiprogramming aims to keep the processor busy; time sharing switches frequently to give multiple users interactive response","They are the same thing","Time sharing keeps only one program in memory","Multiprogramming needs several processors"],8,"Time sharing extends multiprogramming with frequent switching."],
+["Scheduling:",["Determines which processes enter the system and which one uses the processor","Divides memory into frames","Translates logical addresses","Detects device errors"],9,"Definition on slide 9."],
+["The three levels of scheduling are:",["Long-term, medium-term, short-term","Fixed, variable, dynamic","Paging, segmentation, swapping","API, ABI, ISA"],9,"Slide 9 classification."],
+["The long-term scheduler:",["Selects which programs are admitted for processing","Selects which ready process executes next","Decides which suspended processes return to memory","Handles page faults"],9,"Long-term scheduling."],
+["The medium-term scheduler:",["Decides which suspended processes return to memory","Admits new programs","Selects the next process to run","Allocates time quanta"],9,"Medium-term scheduling."],
+["The short-term scheduler:",["Selects which ready process executes next","Admits programs to the system","Returns suspended processes to memory","Builds the segment table"],9,"Short-term scheduling."],
+["Which scheduler makes the most frequent decisions?",["Short-term","Long-term","Medium-term","All equally"],9,"Short-term — 'most frequent decisions'."],
+["Which scheduler is most closely related to swapping?",["Medium-term","Short-term","Long-term","None"],9,"It decides which suspended (swapped-out) processes return to memory — see swapping on slide 10."],
+["F","The long-term scheduler makes the most frequent decisions.",9,"The short-term scheduler does; it runs every time the processor must pick the next ready process."],
+["Scheduling controls which three things?",["Admission, return to memory, and execution of processes","Page size, frame size, segment size","File access, accounting, errors","Bus, cache, registers"],9,"Key takeaway of slide 9 (long, medium, short)."],
+["The five states in the standard process model are:",["New, Ready, Running, Blocked, Exit","Start, Fetch, Decode, Execute, Stop","Created, Paged, Swapped, Segmented, Done","Idle, Busy, Waiting, Full, Empty"],0,"Not on the slides (learning outcome 2 lists 'process states'). Standard textbook five-state model."],
+["A process waiting for an I/O operation to complete is in the:",["Blocked (waiting) state","Running state","Ready state","New state"],0,"Not on the slides — textbook. Like Program A waiting for I/O in the multiprogramming slide."],
+["A process that is in memory and could run, but is waiting for the processor, is in the:",["Ready state","Blocked state","Exit state","Running state"],0,"Not on the slides — textbook. The short-term scheduler chooses among Ready processes."],
+["When the I/O a blocked process was waiting for completes, the process moves to:",["Ready","Running directly","Exit","New"],0,"Not on the slides — textbook. It must wait for the scheduler to give it the processor again."],
+["In time sharing, when a running process's time quantum expires, it moves to:",["Ready","Blocked","Exit","New"],0,"Not on the slides — textbook. It is not waiting for an event, only for its next turn."],
+["Moving a process from Ready to Running is the job of the:",["Short-term scheduler","Long-term scheduler","Medium-term scheduler","Accounting service"],9,"The short-term scheduler selects which ready process executes next."],
+["The long-term scheduler moves a process from:",["New to Ready (admits it)","Running to Blocked","Blocked to Ready","Ready to Running"],9,"Long-term scheduling admits programs for processing."],
+["A 'suspended' process (in medium-term scheduling) is one that has been:",["Swapped out of main memory to disk","Terminated","Given a time quantum","Loaded into cache"],10,"Medium-term scheduling decides which suspended processes return to memory; swapping moves them to and from disk."],
+["Context switching means:",["Saving the state of the running process and loading the saved state of the next process","Moving a page from disk to memory","Changing the ISA","Switching between API and ABI"],0,"Not on the slides (learning outcome 2). Textbook definition."],
+["A process's saved state (program counter, registers, state, priority…) is kept in its:",["Process Control Block (PCB)","Page table only","Free-frame list","Segment length field"],0,"Not on the slides — textbook. The OS uses the PCB during context switches."],
+["Which is NOT normally stored in a Process Control Block?",["The source code of the compiler","Process state","Program counter","Memory pointers"],0,"Not on the slides — textbook. PCB: identifier, state, priority, program counter, memory pointers, context data, I/O status, accounting info."],
+["T","Context switching is overhead: no user program work is done while the OS switches processes.",0,"Not on the slides — textbook. That is why switching too often hurts performance."],
+["In a time-sharing system, what usually forces the switch when a time quantum ends?",["A timer interrupt","A page fault","A library call","A privileged instruction from the user"],6,"Slides 6 and 8: the timer interrupts a program so it cannot monopolize the processor."]
+]},
+{title:"Memory Management", slides:"Slides 10–17", qs:[
+["Swapping means:",["The OS temporarily moves a process from main memory to disk, then brings another process into memory","Moving data between registers","Changing a process's priority","Copying the OS to disk"],10,"Definition on slide 10."],
+["Swapping is needed when:",["No process in main memory is ready to run","Memory is empty","The CPU is too fast","A page fits exactly in a frame"],10,"Slide 10 question: what if no process in main memory is ready to run?"],
+["'Swap out' moves a process ____; 'swap in' moves a process ____.",["from main memory to disk; from disk to main memory","from disk to memory; from memory to disk","from cache to memory; from memory to cache","from CPU to memory; from memory to CPU"],10,"Diagram on slide 10."],
+["F","Swapping is free because it does not involve any I/O.",10,"Swapping involves disk I/O and takes time."],
+["F","A process can execute while it is swapped out to disk.",10,"It must be swapped back into main memory before it can execute."],
+["Partitioning:",["Divides main memory into regions for processes","Divides a program into segments","Divides processor time into quanta","Divides the disk into tracks"],11,"Main memory → regions → processes."],
+["In fixed-size partitioning:",["Partitions are predetermined","Space is allocated to fit each process exactly","Partitions are created when a process arrives","There are no partitions"],11,"Fixed-size: predetermined."],
+["In variable-size partitioning:",["Space is allocated to fit each process","Partitions are predetermined","All partitions have the same size","Processes share one partition"],11,"Variable-size: fit each process."],
+["In fixed-size partitioning, wasted memory appears as:",["Unused space inside a partition","Free holes between processes","Unused pages on disk","Extra segments"],11,"Unused space stays inside a partition."],
+["In variable-size partitioning, wasted memory appears as:",["Free holes between processes","Unused space inside each partition","Wasted time quanta","Extra page tables"],11,"Free holes may appear between processes."],
+["F","Allocating exactly what each process needs eliminates all wasted memory.",11,"Both fixed and variable partitioning can leave unused memory (holes appear over time)."],
+["In slide 12, main memory is 64 MB and the OS uses 8 MB. The free space at the start is:",["56 MB","64 MB","48 MB","72 MB"],12,"64 − 8 = 56 MB."],
+["After loading P1 (20 MB), P2 (14 MB) and P3 (18 MB) into the 56 MB, the free space left is:",["4 MB","6 MB","14 MB","0 MB"],12,"56 − (20 + 14 + 18) = 4 MB."],
+["P2 (14 MB) leaves and P4 (8 MB) is placed in its space. The hole left there is:",["6 MB","8 MB","14 MB","4 MB"],12,"14 − 8 = 6 MB."],
+["Process 2 returns to a different memory location because:",["P1 was swapped out and P2 was swapped into the space P1 left","P2 grew larger","The OS moved to the end of memory","P2's instructions changed"],12,"Swap out P1, swap in P2 — P2 now sits where P1 was."],
+["F","Every page fault requires a page replacement.",16,"Replacement is needed only if no free frame is available."],
+["A logical address is:",["An address relative to the beginning of the program","The actual location in main memory","The address of the page table","The disk address of a page"],13,"Logical address definition."],
+["A physical address is:",["The actual location in main memory","An address relative to the beginning of the program","A segment number","A page number"],13,"Physical address definition."],
+["In simple relocation, the physical address is calculated as:",["Logical address + base address","Logical address − base address","Base address × logical address","Logical address only"],13,"Hardware adds the process base address."],
+["A process is loaded at base address 5000. The logical address 300 maps to physical address:",["5300","4700","300","15000"],13,"5000 + 300 = 5300."],
+["When Process 2 moves to a new location, which address changes?",["The physical address (its base changes), not the logical addresses in its instructions","The logical addresses in its instructions","Both stay the same","Only the opcode"],13,"Logical addresses let the process run even when its physical location changes."],
+["The basic idea of paging is that:",["A process does not need one continuous region of memory","A process must be loaded in one block","Memory is divided into variable-size units","Pages are stored only on disk"],14,"Slide 14 subtitle."],
+["In paging, pages and frames:",["Have the same fixed size","Have different sizes","Are variable in size","Exist only on disk"],14,"Pages and frames have the same fixed size."],
+["The page table:",["Maps each page of the process to a frame in main memory","Lists free disk blocks","Stores segment lengths","Holds the time quantum"],14,"Process A page table: page → frame."],
+["In slide 14, Process A's page 0 is placed in frame:",["18","13","14","20"],14,"Page table: 0→18, 1→13, 2→14, 3→15."],
+["Before allocation the free-frame list was 13, 14, 15, 18, 20. After loading Process A's four pages, it is:",["20","13","18, 20","Empty"],14,"Four frames used (13, 14, 15, 18); 20 remains."],
+["In paging, unused space can appear only in:",["The final page of a process","Every page","The page table","The first page"],14,"Only the final page may contain unused space."],
+["F","All pages of one process must be placed next to each other in memory.",14,"Paging places equal-size pages into any available frames."],
+["Virtual memory means:",["Only part of a process must be in main memory","The whole process must always be in memory","Memory that does not exist","Using cache instead of RAM"],15,"Virtual memory definition."],
+["Demand paging means:",["A page enters memory only when it is needed","All pages are loaded at start","Pages are loaded in random order","Pages never leave the disk"],15,"Demand paging definition."],
+["The principle of locality states that:",["Execution usually stays within a small part of the program for a time","Programs always use all their pages equally","Data is always stored near the CPU","Pages must be contiguous"],15,"Principle of locality."],
+["A page fault occurs when:",["The requested page is not in main memory","The page table is full","A page is too large","Two processes share a frame"],15,"Slide 15: CPU requests Page 3 → page fault."],
+["The correct order of page-fault handling is:",["Request → Check → Page fault → Load → Resume","Load → Request → Check → Resume → Page fault","Check → Load → Request → Page fault → Resume","Page fault → Request → Resume → Load → Check"],16,"Five steps on slide 16."],
+["If no free frame is available during a page fault:",["The OS selects a page for replacement","The process is terminated","The CPU waits forever","The page is loaded into the cache"],16,"Load step note on slide 16."],
+["Which is a benefit of virtual memory?",["A process can be larger than physical main memory","Thrashing can never happen","Page faults never occur","No page table is needed"],17,"Also: more processes can remain in memory, and unused pages need not be loaded."]
+]},
+{title:"Paging vs Segmentation", slides:"Slides 14, 18–19", qs:[
+["Segmentation:",["Divides a program into variable-size logical units","Divides a program into fixed-size pages","Divides memory into equal frames","Divides processor time"],18,"Definition on slide 18."],
+["In segmentation, a logical address is made of:",["Segment number + offset","Page number + frame number","Base + length","Opcode + operand"],18,"Logical address = segment number + offset."],
+["Each entry in the segment table contains:",["Segment, base, and length","Page and frame","Process state and priority","Opcode and address"],18,"Segment table columns."],
+["The segments in the slide 18 example are:",["Code, data, stack","Page 0, page 1, page 2","Frame 0–7","Heap only"],18,"Code, Data, Stack."],
+["Using slide 18's table (Data: base 0x5000, length 0x2000), the offset 0x0100 in the Data segment maps to:",["0x5100","0x2100","0x0100","0x7100"],18,"Physical = base + offset = 0x5000 + 0x0100."],
+["Using slide 18's table (Code: base 0x1000, length 0x3000), offset 0x0200 in the Code segment maps to:",["0x1200","0x3200","0x0200","0x4200"],18,"0x1000 + 0x0200 = 0x1200."],
+["The Stack segment has length 0x1000. An access to offset 0x1500 in the Stack is:",["Invalid, because the offset exceeds the segment length","Mapped to 0xA500","Mapped to 0x1500","Moved to the data segment"],18,"The length field lets the hardware check that the offset is within the segment (protection)."],
+["The three advantages of segmentation listed in slide 18 are:",["Variable size, protection & sharing, independent growth","Fixed size, transparency, equal frames","No fragmentation, no table, no OS","Speed, cost, size"],18,"Slide 18."],
+["Segmentation makes protection easy because:",["Each segment is a logical unit (code, data, stack) that can get its own access rights","All segments have the same size","Segments are invisible to the programmer","Segments are stored only on disk"],18,"Code can be read/execute-only while data is read/write — answer to the slide 18 THINK."],
+["T","Segmentation organizes memory around the program's logical structure.",18,"Key takeaway of slide 18."],
+["Paging uses ____ pages; segmentation uses ____ segments.",["fixed-size; variable-size","variable-size; fixed-size","fixed-size; fixed-size","variable-size; variable-size"],19,"Comparison on slide 19."],
+["Paging is ____ to the programmer; segmentation is ____ to the programmer.",["transparent; visible","visible; transparent","visible; visible","transparent; transparent"],19,"Slide 19."],
+["Paging may cause ____ fragmentation; segmentation may cause ____ fragmentation.",["internal; external","external; internal","no; no","external; external"],19,"Slide 19."],
+["Which method reflects how the programmer views the program?",["Segmentation","Paging","Fixed partitioning","Swapping"],19,"Answer to the slide 19 THINK."],
+["Internal fragmentation is:",["Unused space inside an allocated block (e.g., the last page or a fixed partition)","Free holes between allocated blocks","A page that is not in memory","A segment longer than its length"],19,"Compare slides 11, 14 and 19."],
+["External fragmentation is:",["Free holes between allocated blocks of memory","Unused space inside a page","A page table error","Unused space inside a fixed partition"],19,"Compare slides 11 and 19."],
+["Fixed-size partitioning suffers mainly from:",["Internal fragmentation","External fragmentation","Thrashing","No waste at all"],11,"Unused space stays inside a partition."],
+["Variable-size (dynamic) partitioning suffers mainly from:",["External fragmentation","Internal fragmentation","Page faults","No waste at all"],12,"Holes appear between processes over time."],
+["F","Paging can cause external fragmentation because pages have different sizes.",19,"Pages are all the same size and any free frame fits; paging only causes internal fragmentation (last page)."],
+["F","In segmentation, all segments are the same fixed size.",18,"Segments are variable-size logical units."],
+["Paging uses a ____ table; segmentation uses a ____ table.",["page (page → frame); segment (base, length)","segment; page","free-frame; process","frame; base"],18,"Slides 14 and 18."],
+["Paging maps a page to a ____ in main memory.",["Frame","Segment","Partition","Hole"],14,"Pages and frames have the same size; the page table gives the frame."],
+["Which statement matches the key takeaway of slide 19?",["Paging follows fixed physical size; segmentation follows logical structure","Paging follows logical structure; segmentation follows physical size","Both follow logical structure","Neither divides the program"],19,"Key takeaway."],
+["Which technique allows each part (e.g., the stack) to grow independently?",["Segmentation","Paging","Fixed partitioning","Uniprogramming"],18,"Independent growth is a segmentation advantage."],
+["F","Under paging, the programmer must know the page size and split the program into pages by hand.",19,"Paging is transparent to the programmer; the OS and hardware do it."],
+["What do paging and segmentation have in common?",["Both divide a program into pieces that do not need to be next to each other in memory","Both use fixed-size pieces","Both are visible to the programmer","Both cause only internal fragmentation"],19,"Both techniques divide a program, but organize memory differently."],
+["In its type of wasted space, paging is most similar to:",["Fixed partitioning (internal fragmentation)","Dynamic partitioning (external fragmentation)","Swapping","Time sharing"],19,"Waste is inside the allocated unit."],
+["In its type of wasted space, segmentation is most similar to:",["Dynamic partitioning (external fragmentation)","Fixed partitioning (internal fragmentation)","Paging","Uniprogramming"],19,"Variable-size units leave holes between them."],
+["To share a library's code among several processes with read-only protection, the more natural method is:",["Segmentation","Paging","Fixed partitioning","Uniprogramming"],18,"Protection & sharing is listed for segmentation, since code is one logical unit."],
+["F","In paging, Page 0 must be placed in a lower frame number than Page 1.",19,"Pages go into any available frames, in any order (e.g., page 0 → frame 18, page 1 → frame 13)."],
+["The 'base' field in a segment table gives:",["The starting address of the segment in main memory","The size of the segment","The segment number","The page number"],18,"Base = start; length = size."],
+["The 'length' field in a segment table is used to:",["Check that an offset stays inside the segment","Find the frame number","Count page faults","Store the time quantum"],18,"Supports protection: offsets beyond the length are invalid."],
+["Which set of properties belongs to SEGMENTATION?",["Variable size, visible to the programmer, follows logical structure, possible external fragmentation","Fixed size, transparent, equal-size frames, possible internal fragmentation","Fixed size, visible, external fragmentation","Variable size, transparent, no table"],19,"Right side of slide 19."],
+["Which set of properties belongs to PAGING?",["Fixed size, transparent to the programmer, equal-size frames, possible internal fragmentation","Variable size, visible, logical structure, external fragmentation","Variable size, transparent, internal fragmentation","Fixed size, visible, no fragmentation"],19,"Left side of slide 19."],
+["Paging mainly solves which problem of dynamic partitioning?",["The need for one continuous region, which leaves unusable holes between processes","Programs being too visible","The need for a time quantum","The need for interrupts"],14,"Self-check on slide 20: link each technique to the problem it solves."]
+]},
+{title:"Performance", slides:"Slides 7, 10, 15–17 + textbook", qs:[
+["Thrashing occurs when:",["The processor spends most of its time moving pages instead of executing instructions","The CPU is idle waiting for one I/O","Memory has no free holes","A segment exceeds its length"],17,"Definition on slide 17."],
+["Thrashing is caused by:",["Too many page faults","Too few processes","Using segmentation","A large time quantum"],17,"Too many page faults can cause thrashing (key takeaway)."],
+["In normal operation (slide 17), the timeline shows:",["Mostly execution with some paging I/O","Mostly paging I/O with little execution","Only paging I/O","No execution"],17,"Normal: long execution, short paging I/O."],
+["During thrashing, the timeline shows:",["Mostly paging I/O with very little execution","Mostly execution","Equal execution and idle","No paging I/O"],17,"Thrashing: paging I/O, paging I/O, short execution, paging I/O…"],
+["F","Virtual memory always improves performance, no matter how many page faults occur.",17,"Virtual memory improves utilization, but too many page faults cause thrashing."],
+["T","Demand paging can become slower than loading more pages at the start if page faults are very frequent.",17,"Slide 17 THINK: each fault costs disk I/O."],
+["Virtual memory with demand paging works well mainly because of:",["The principle of locality","The time quantum","Privileged instructions","Fixed partitioning"],15,"A process uses a small part of its program at a time, so few pages are needed."],
+["If a program jumps randomly across all its pages (poor locality), the likely result is:",["More page faults and a higher risk of thrashing","Fewer page faults","No change","Smaller page tables"],15,"Locality is what keeps page faults low."],
+["The main cost of a page fault is:",["Disk I/O to load the missing page","Recomputing the instruction set","Clearing the cache","Creating a new process"],16,"Load step: the OS loads the page from disk."],
+["Swapping affects performance because:",["It involves disk I/O and takes time","It speeds up the CPU","It removes interrupts","It changes logical addresses"],10,"Swapping involves disk I/O and takes time."],
+["Multiprogramming improves performance by:",["Improving processor utilization (the CPU is not idle during one program's I/O)","Making disks faster","Reducing memory size","Removing scheduling"],7,"Key takeaway of slide 7."],
+["The performance problem of uniprogramming is:",["The CPU stays idle while the program waits for I/O","Too many page faults","Too much context switching","External fragmentation"],7,"Slide 7."],
+["Thrashing becomes more likely when:",["Too many processes are in memory and each has too few frames","There is only one process","Pages are very small and few","The time quantum is long"],0,"Not stated on the slides — textbook: each process keeps faulting because its needed pages don't fit."],
+["A reasonable way for the OS to stop thrashing is to:",["Reduce the number of processes in memory (e.g., swap some out)","Add more processes","Shorten the time quantum","Turn off the timer"],0,"Not on the slides — textbook. Fewer processes → more frames each → fewer page faults (medium-term scheduling/swapping)."],
+["Keeping more processes in memory (thanks to virtual memory) usually:",["Raises processor utilization, until too many page faults cause thrashing","Always lowers utilization","Has no effect","Removes all I/O"],17,"Benefit on slide 17, with the thrashing limit."],
+["The trade-off in time sharing is that frequent switching:",["Gives interactive response, but each switch adds overhead","Removes all overhead","Makes programs run without the OS","Eliminates page faults"],8,"Switching (context switching) is overhead — textbook link to slide 8."],
+["A very small time quantum would most likely:",["Cause too much switching overhead","Make the system less interactive","Cause external fragmentation","Remove the need for interrupts"],0,"Not on the slides — textbook. More time goes to switching instead of useful work."],
+["Fixed partitioning hurts memory performance because:",["Unused space inside partitions wastes memory, so fewer processes fit","Holes appear between processes","Pages are lost","It needs a page table"],11,"Internal waste."],
+["Dynamic partitioning hurts memory performance over time because:",["Repeated swapping creates holes that may be too small to use","Partitions are predetermined","Every process gets extra space","It uses fixed pages"],12,"Key takeaway of slide 12."],
+["Paging improves memory use because:",["Any free frame can hold any page","Pages must be contiguous","It removes the page table","It uses variable-size pages"],14,"Pages go into any available frames."],
+["In paging, the wasted memory per process is small because:",["Only the final page may contain unused space","No page is ever partly empty","Pages are variable-size","Pages are stored on disk"],14,"Slide 14 note."],
+["T","With virtual memory, a process can be larger than physical main memory.",17,"Slide 17 benefit."],
+["Not loading unused pages helps performance because:",["It saves memory space and loading time","It increases page faults","It removes locality","It needs no disk"],17,"Unused pages do not need to be loaded."],
+["T","During a page fault, the process is paused until the OS brings the page into memory.",16,"A missing page pauses the process."],
+["While one process waits for its page to be loaded, a multiprogrammed OS can:",["Run another ready process","Only wait","Delete the process","Turn off memory protection"],7,"Same idea as multiprogramming: overlap one process's I/O with another's execution."],
+["Page replacement is needed only when:",["A page fault occurs and no free frame is available","Every instruction executes","A process starts","The time quantum ends"],16,"Load step note."],
+["Which observation indicates thrashing?",["Very high paging I/O and very little CPU execution time","High CPU execution and little paging","No page faults","An idle disk"],17,"Thrashing definition."],
+["Which hardware mechanism makes sure no single program monopolizes the processor, supporting fair time sharing?",["Timer","Memory protection","Privileged instructions","Page table"],6,"The timer interrupts a program so it cannot monopolize the processor."],
+["Compared with swapping whole processes, paging usually needs:",["Less I/O per move, because only the needed pages are moved","More I/O, because whole processes always move","No I/O","The same I/O"],15,"Demand paging loads only the pages that are needed."],
+["Logical addresses help performance after swapping because:",["A process can be placed anywhere when swapped back in, without changing its instructions","They remove disk I/O","They make pages variable","They stop page faults"],13,"Process 2 returned to a new location; its instructions did not change."],
+["Slide 20's key takeaway is that the OS makes hardware resources:",["Usable, shareable, and efficient","Faster, cheaper, and smaller","Invisible and unused","Fixed and private"],20,"Key takeaway on slide 20."],
+["As more programs are started, CPU utilization drops sharply while disk activity becomes very high. This is most likely:",["Thrashing","Multiprogramming working well","Internal fragmentation","A timer interrupt"],17,"Processor time goes to moving pages instead of executing."],
+["Which is NOT a benefit of virtual memory?",["It eliminates all page faults","More processes can remain in memory","Unused pages need not be loaded","A process can be larger than main memory"],17,"Page faults still happen; too many cause thrashing."],
+["Demand paging reduces a program's start-up time because:",["Only the needed pages are loaded at first","All pages are loaded at once","The CPU skips the page table","It avoids main memory"],15,"Only needed pages are loaded."],
+["Self-check (slide 20): which pair correctly links a technique to the problem it solves?",["Multiprogramming → CPU idle during I/O","Paging → CPU idle during I/O","Time sharing → external fragmentation","Swapping → privileged instructions"],20,"Multiprogramming solves idle CPU; paging solves contiguous allocation; virtual memory solves limited memory."]
+]}
+];
+
+{
+const COLORS=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+// normalise questions: {text, opts, ans, slide, ex, tf}
+const Q=PARTS.map((p,pi)=>p.qs.map((q,qi)=>{
+  if(q[0]==='T'||q[0]==='F')return{tf:true,text:q[1],opts:['True','False'],ans:q[0]==='T'?0:1,slide:q[2],ex:q[3]};
+  const r=rng(pi*1000+qi*37+11),idx=q[1].map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return{tf:false,text:q[0],opts:idx.map(i=>q[1][i]),ans:idx.indexOf(0),slide:q[2],ex:q[3]};
+}));
+let st;try{st=JSON.parse(localStorage.getItem('cecs217ch8')||'null')}catch(e){}
+if(!st||!Array.isArray(st.a))st={a:PARTS.map(p=>Array(p.qs.length).fill(null)),done:PARTS.map(()=>false)};
+const save=()=>{try{localStorage.setItem('cecs217ch8',JSON.stringify(st))}catch(e){}};
+let mistakesOnly=false;
+const view=document.getElementById('view'),bar=document.getElementById('bar');
+const score=pi=>Q[pi].reduce((s,q,i)=>s+(st.a[pi][i]===q.ans?1:0),0);
+
+function renderScores(){
+  document.getElementById('scores').innerHTML=PARTS.map((p,i)=>`<div class="sc" style="--c:${COLORS[i]}"><span>Part ${i+1}</span><b>${st.done[i]?score(i)+'/35':'—'}</b><span>${esc(p.title)}</span></div>`).join('');
+}
+function renderTabs(cur){
+  document.getElementById('tabs').innerHTML=PARTS.map((p,i)=>`<a href="#part${i+1}" class="${cur===i?'on':''}" style="--c:${COLORS[i]}"><i></i>${i+1}. ${esc(p.title)}</a>`).join('')+`<a href="#map" class="${cur==='map'?'on':''}" style="--c:var(--ink)"><i></i>Concept map</a>`;
+}
+function renderPart(pi){
+  view.classList.remove('wide');
+  const p=PARTS[pi],done=st.done[pi],L='abcd';
+  let h=`<div class="head"><div><h2>Part ${pi+1}: ${esc(p.title)}</h2></div><div class="meta">${esc(p.slides)} · 35 questions</div></div>`;
+  if(done){const s=score(pi);h+=`<div class="result"><div><b>${s} / 35</b> <span class="cnt">(${Math.round(s/35*100)}%)</span></div><div class="cnt">${35-s===0?'Perfect — every answer correct.':(35-s)+' to review. Use “Show mistakes only” to focus on them.'}</div></div>`}
+  Q[pi].forEach((q,i)=>{
+    const a=st.a[pi][i],right=a===q.ans;
+    if(done&&mistakesOnly&&right)return;
+    h+=`<div class="q ${done?'done':''}"><div class="top"><span class="n">${i+1}.</span><div class="t">${esc(q.text)}${q.tf?'<span class="tag">True / False</span>':''}</div></div><div class="opts ${q.tf?'tf':''}">`+
+    q.opts.map((o,k)=>{let c='';if(done){if(k===q.ans)c='ok';else if(k===a)c='bad'}else if(k===a)c='sel';
+      return`<button class="opt ${c}" data-q="${i}" data-k="${k}" ${done?'tabindex="-1"':''}>${q.tf?'':`<span class="l">${L[k]})</span>`}<span>${esc(o)}</span></button>`}).join('')+`</div>`;
+    if(done)h+=`<div class="ex"><span class="v ${right?'ok':'bad'}"><strong>${a===null?'Not answered.':right?'Correct.':'Incorrect.'}</strong></span> ${esc(q.ex)} <strong>${q.slide?'Slide '+q.slide:'Not on slides — textbook'}</strong></div>`;
+    h+=`</div>`;
+  });
+  view.innerHTML=h;
+  bar.classList.remove('hide');
+  const n=st.a[pi].filter(x=>x!==null).length;
+  document.getElementById('pi').style.width=(n/35*100)+'%';
+  document.getElementById('cnt').textContent=done?`Score ${score(pi)}/35`:`${n}/35 answered`;
+  document.getElementById('submit').classList.toggle('hide',done);
+  document.getElementById('mist').classList.toggle('hide',!done);
+  document.getElementById('mist').textContent=mistakesOnly?'Show all questions':'Show mistakes only';
+}
+
+/* concept map */
+const N={
+ root:[600,42,420,['Chapter 8 · Operating System Support'],0,'the OS coordinates the processor, processes and memory'],
+ ifc:[170,150,280,['Interfaces'],1,'how software reaches hardware'],
+ os:[600,150,320,['Operating system'],1,'interface + resource manager'],
+ hw:[1030,150,280,['Hardware support'],1,'keeps the OS in control'],
+ ifcd:[170,275,330,['API: library calls','ABI: system-call interface,','binary compatibility','ISA: instructions at HW/SW boundary'],1],
+ svc:[600,275,380,['7 services: program creation, execution,','I/O access, controlled file access,','system access, error detection & response,','accounting'],1],
+ hwd:[1030,275,300,['Memory protection · Timer','Privileged instructions · Interrupts','OS releases control, regains it','through these mechanisms'],1],
+ proc:[300,420,280,['Processes'],2,'a program in execution'],
+ mem:[900,420,300,['Memory management'],3,'where processes live'],
+ multi:[140,545,250,['Multiprogramming'],2,'CPU busy while one waits for I/O'],
+ ts:[470,545,250,['Time sharing'],2,'frequent switching, time quantum'],
+ sched:[300,710,420,['Scheduling: long-term (admit) · medium-term','(return suspended) · short-term (next ready)','States: New · Ready · Running · Blocked · Exit','Context switch saves state in the PCB'],2],
+ swap:[735,545,230,['Swapping'],3,'memory ⇄ disk (slow I/O)'],
+ part:[1050,545,280,['Partitioning'],3,'fixed: waste inside · variable: holes'],
+ addr:[720,690,270,['Logical → physical'],3,'physical = base + logical'],
+ paging:[1050,690,280,['Paging'],3,'pages = frames, page table'],
+ seg:[720,840,310,['Segmentation'],4,'variable logical units: segment + offset'],
+ vm:[1050,840,280,['Virtual memory'],3,'demand paging · locality · page fault'],
+ thr:[900,965,470,['Thrashing'],5,'too many page faults → CPU mostly moves pages']
+};
+const E=[['root','os','central idea'],['ifc','os','used by'],['os','hw','relies on'],['ifc','ifcd'],['os','svc'],['hw','hwd'],
+ ['svc','proc','manages'],['svc','mem','manages'],['proc','multi'],['proc','ts'],['multi','ts','extends'],['ts','sched','who runs next?'],
+ ['mem','swap'],['mem','part'],['swap','addr','returns elsewhere'],['part','paging','holes solved by'],['paging','vm','load only needed'],
+ ['paging','seg','compare'],['vm','thr','too many faults']];
+function box(id){const [x,y,w,lines,c,sub]=N[id];const h=(lines.length+(sub?1:0))*19+(lines.length===1?20:18);return{x,y,w,h,lines,c,sub}}
+function clip(b,tx,ty){const dx=tx-b.x,dy=ty-b.y;if(!dx&&!dy)return[b.x,b.y];const sx=dx?(b.w/2)/Math.abs(dx):1e9,sy=dy?(b.h/2)/Math.abs(dy):1e9,s=Math.min(sx,sy);return[b.x+dx*s,b.y+dy*s]}
+function renderMap(){
+  bar.classList.add('hide');view.classList.add('wide');
+  let edges='',labels='',nodes='';
+  E.forEach(([a,b,l])=>{const A=box(a),B=box(b);const[x1,y1]=clip(A,B.x,B.y),[x2,y2]=clip(B,A.x,A.y);
+    edges+=`<line class="ed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ar)"/>`;
+    if(l){const mx=(x1+x2)/2,my=(y1+y2)/2,w=l.length*6.6+12;labels+=`<rect class="elb" x="${mx-w/2}" y="${my-10}" width="${w}" height="20" rx="4"/><text class="el" x="${mx}" y="${my+4}" text-anchor="middle">${esc(l)}</text>`}});
+  Object.keys(N).forEach(id=>{const b=box(id),col=b.c?COLORS[b.c-1]:'var(--ink)';const isT=b.lines.length===1;
+    nodes+=`<rect class="nb" x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="10" style="stroke:${col}"/>`;
+    if(b.c)nodes+=`<circle cx="${b.x-b.w/2+14}" cy="${b.y-b.h/2+14}" r="9" fill="${col}"/><text x="${b.x-b.w/2+14}" y="${b.y-b.h/2+18}" text-anchor="middle" style="font:700 11px 'Red Hat Display';fill:#fff">${b.c}</text>`;
+    let ty=b.y-b.h/2+(isT?24:22);
+    b.lines.forEach(t=>{nodes+=`<text class="${isT?'tt':'tx'}" x="${b.x}" y="${ty}" text-anchor="middle">${esc(t)}</text>`;ty+=19});
+    if(b.sub)nodes+=`<text class="tx" x="${b.x}" y="${ty}" text-anchor="middle" style="fill:var(--mute)">${esc(b.sub)}</text>`;
+  });
+  view.innerHTML=`<div class="head"><div><h2>Concept map</h2></div><div class="meta">How the whole chapter connects</div></div>
+  <div class="legend">${PARTS.map((p,i)=>`<span style="--c:${COLORS[i]}"><i></i>${i+1}. ${esc(p.title)}</span>`).join('')}</div>
+  <div class="mapwrap"><svg viewBox="0 0 1200 1010" role="img" aria-label="Concept map of Chapter 8"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>${edges}${labels}${nodes}</svg></div>
+  <p class="cnt" style="white-space:normal;margin-top:14px">Read it top to bottom: the OS is the interface to hardware and the resource manager, kept in control by hardware support. It manages two things. Processes: multiprogramming keeps the CPU busy, time sharing switches often, and scheduling decides who runs. Memory: swapping, then partitioning (which leaves holes), then paging (any free frame), then virtual memory (only needed pages). Segmentation is the logical alternative to paging, and too many page faults lead to thrashing. Numbers on boxes match the exam parts.</p>`;
+}
+function route(){
+  const h=location.hash.slice(1);let m=/^part([1-5])$/.exec(h);
+  if(h==='map'){renderTabs('map');renderMap()}
+  else{const pi=m?+m[1]-1:0;renderTabs(pi);renderPart(pi)}
+  renderScores();
+}
+const cur=()=>{const m=/^part([1-5])$/.exec(location.hash.slice(1));return m?+m[1]-1:0};
+view.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const pi=cur();if(st.done[pi])return;
+  st.a[pi][+b.dataset.q]=+b.dataset.k;save();
+  const qs=b.parentElement.querySelectorAll('.opt');qs.forEach(x=>x.classList.toggle('sel',x===b));
+  const n=st.a[pi].filter(x=>x!==null).length;document.getElementById('pi').style.width=(n/35*100)+'%';document.getElementById('cnt').textContent=`${n}/35 answered`});
+document.getElementById('submit').addEventListener('click',()=>{const pi=cur();st.done[pi]=true;mistakesOnly=false;save();route();window.scrollTo(0,document.querySelector('nav').offsetTop)});
+document.getElementById('reset').addEventListener('click',()=>{const pi=cur();st.a[pi]=Array(35).fill(null);st.done[pi]=false;mistakesOnly=false;save();route();window.scrollTo(0,document.querySelector('nav').offsetTop)});
+document.getElementById('mist').addEventListener('click',()=>{mistakesOnly=!mistakesOnly;route()});
+window.addEventListener('hashchange',()=>{mistakesOnly=false;route();window.scrollTo(0,document.querySelector('nav').offsetTop)});
+route();
+}
+</script>
+</body>
+</html>
